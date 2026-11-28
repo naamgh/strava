@@ -42,6 +42,7 @@
   .actions .btn.done { background:#30d158; color:#000; }
   .tedit { display:flex; gap:8px; align-items:flex-start; margin-top:10px; }
   .tedit[hidden] { display:none; }
+  .fontadd { flex:none; padding:8px 12px; font-size:14px; cursor:pointer; }
   .shapes { display:flex; gap:6px; margin:0 -16px 12px; padding:0 16px; overflow-x:auto; scrollbar-width:none; }
   .shapes::-webkit-scrollbar { display:none; }
   .shapes button { flex:none; }
@@ -135,6 +136,7 @@
           <option value="700 1px 'Playfair Display'">Playfair Display (bold serif)</option>
           <option value="1px 'DM Serif Display'">DM Serif Display (heavy serif)</option>
         </select>
+        <label class="btn grey fontadd" title="Add a font file from your device">+ Font<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" multiple hidden></label>
         <span class="seg" id="align" aria-label="Alignment"><button data-a="left">Left</button><button data-a="center" class="on">Centre</button><button data-a="right">Right</button></span>
       </div>
       <div class="row" style="margin:0 0 14px"><span class="seg" id="mix" aria-label="Word widths"><button data-m="off" class="on">Even</button><button data-m="narrow">Narrow first</button><button data-m="wide">Wide first</button><button data-m="box">Square</button></span></div>
@@ -677,6 +679,26 @@ function setShape(k) {
 document.querySelectorAll('#shapes button').forEach(b => b.onclick = () => { setShape(b.dataset.s); schedule() });
 ['waveLen', 'bulge', 'amt'].forEach(k => { const el = document.getElementById(k); el.addEventListener('input', () => { WARP[k] = +el.value; schedule(true) }); el.addEventListener('change', () => schedule(false)) });
 document.getElementById('font').addEventListener('change', () => schedule());
+// Your own fonts: loaded from a file on this device and kept in this browser only. They are never uploaded or added to the site.
+const MYFONTS = 'labMyFonts';
+function idb() { return new Promise((res, rej) => { const q = indexedDB.open(MYFONTS, 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error) }) }
+async function idbAll() { try { const db = await idb(); return await new Promise(res => { const out = [], st = db.transaction('f').objectStore('f').openCursor(); st.onsuccess = e => { const c = e.target.result; if (c) { out.push([c.key, c.value]); c.continue() } else res(out) }; st.onerror = () => res([]) }) } catch (e) { return [] } }
+async function idbPut(k, v) { try { const db = await idb(); db.transaction('f', 'readwrite').objectStore('f').put(v, k) } catch (e) {} }
+async function addMyFont(name, buf, select) {
+  const fam = 'My ' + name;
+  try { const ff = new FontFace(fam, buf); await ff.load(); document.fonts.add(ff) } catch (e) { note("That file isn't a font this browser can read."); return false }
+  const sel = document.getElementById('font'), val = `1px '${fam}'`;
+  if (![...sel.options].some(o => o.value === val)) { let g = sel.querySelector('optgroup[label="My fonts"]'); if (!g) { g = document.createElement('optgroup'); g.label = 'My fonts'; sel.appendChild(g) } const o = document.createElement('option'); o.value = val; o.textContent = name; g.appendChild(o) }
+  if (select) { sel.value = val; schedule() }
+  return true;
+}
+document.getElementById('fontFile').addEventListener('change', async e => {
+  let last = '';
+  for (const f of e.target.files) { const name = f.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[-_]+/g, ' ').trim(), buf = await f.arrayBuffer(); if (await addMyFont(name, buf, true)) { idbPut(name, buf); last = name } }
+  if (last) note(`Added ${last}. It stays in this browser only.`);
+  e.target.value = '';
+});
+idbAll().then(list => list.forEach(([k, v]) => addMyFont(k, v, false)));
 
 async function draw(draft = false) {
   const t0 = performance.now(), d = draft ? .5 : 1;
