@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Big+Shoulders+Display:wght@900&family=Bowlby+One&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Dela+Gothic+One&family=Hanken+Grotesk:wght@500&family=Instrument+Sans:wght@400&family=Inter+Tight:wght@100;300;800&family=JetBrains+Mono:wght@500;800&family=Oswald:wght@200;300;700&family=Outfit:wght@100..900&family=Rubik:wght@800;900&family=Saira+Extra+Condensed:wght@200;900&family=Unbounded:wght@200;900&family=Bungee&family=DM+Sans:wght@700&family=Manrope:wght@700&family=Mrs+Saint+Delafield&family=Rubik+Mono+One&family=Rammetto+One&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Big+Shoulders+Display:wght@900&family=Bowlby+One&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Dela+Gothic+One&family=Hanken+Grotesk:wght@500&family=Instrument+Sans:wght@400&family=Inter+Tight:wght@100;300;800&family=JetBrains+Mono:wght@500;800&family=Oswald:wght@200;300;700&family=Outfit:wght@100..900&family=Rubik:wght@800;900&family=Saira+Extra+Condensed:wght@200;900&family=Unbounded:wght@200;900&family=Bungee&family=DM+Sans:wght@700&family=Manrope:wght@700&family=Mrs+Saint+Delafield&family=Rubik+Mono+One&family=Rammetto+One&family=Bagel+Fat+One&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #08090c;
@@ -797,6 +797,16 @@
     }
 
     .weekly-export-stage.tone-black { color: #07080a; }
+    .wk-box { margin: 12px 0 10px; border-radius: 16px; padding: 26px 24px; background: #2a2f3d repeating-conic-gradient(#2e3443 0% 25%, #262a36 0% 50%) 0 0/18px 18px; touch-action: pan-y; overflow: hidden; }
+    .weekly-preview { container-type: inline-size; --card-accent: #ff4d1a; color: #fff; }
+    .weekly-preview.tone-black { color: #07080a; }
+    .wk-box:has(.tone-black) { background-color: #d9d2c3; background-image: none; }
+    .wk-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; text-align: center; }
+    .wk-nav b { font-size: 15px; }
+    .wk-dots { display: flex; gap: 5px; justify-content: center; margin-top: 6px; }
+    .wk-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--s-fill2); }
+    .wk-dots i.on { width: 16px; background: #fff; }
+    .wk-share { width: 100%; margin-top: 14px; }
 
     .weekly-card {
       width: 100%;
@@ -1561,6 +1571,39 @@
     .k-card .elevbox { margin-top: 6cqw; }
 
     .k-ledger { font-family: Inter, system-ui, sans-serif; }
+    /* Weekly: Calendar dots */
+    .k-wkdots { text-align: center; }
+    .k-wkdots .h { font-family: "Rammetto One", sans-serif; font-size: 15cqw; line-height: 1; white-space: nowrap; }
+    .k-wkdots .k-tiny { display: block; margin: 2.6cqw 0 6cqw; }
+    .k-wkdots svg, .k-wkspl svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .k-wkdots .d { fill: currentColor; } .k-wkdots .d.top { fill: var(--acc); } .k-wkdots .d.rest { opacity: .4; }
+    .k-wkdots text, .k-wkstr .dl { font-family: "DM Sans", sans-serif; font-weight: 700; fill: currentColor; }
+    /* Weekly: Sport split bar */
+    .k-wkspl .h { font-family: Bungee, sans-serif; font-size: 20cqw; line-height: 1; margin: 2cqw 0 5cqw; white-space: nowrap; }
+    .k-wkspl .h small { font-size: .38em; margin-left: .1em; }
+    .k-wkspl .bar { display: flex; gap: 1.4cqw; height: 7.5cqw; }
+    .k-wkspl .bar i { border-radius: 2cqw; background: currentColor; min-width: 2cqw; }
+    .k-wkspl .bar i.s1 { background: var(--acc); } .k-wkspl .bar i.s2 { opacity: .55; } .k-wkspl .bar i.s3 { opacity: .3; }
+    .k-wkspl .lg { display: flex; flex-wrap: wrap; gap: 1cqw 5cqw; margin-top: 3.4cqw; }
+    .k-wkspl .lg .s1 { color: var(--acc); opacity: 1; } .k-wkspl .lg .s2 { opacity: .7; } .k-wkspl .lg .s3 { opacity: .5; }
+    /* Weekly: Streak */
+    .k-wkstr { text-align: center; }
+    .k-wkstr .h { font-family: "Bagel Fat One", sans-serif; font-size: 30cqw; line-height: .9; }
+    .k-wkstr .h small { font-size: .45em; opacity: .85; }
+    .k-wkstr .k-tiny { display: block; margin: 2.6cqw 0 5cqw; }
+    .k-wkstr .sq { display: flex; gap: 2.4cqw; justify-content: center; }
+    .k-wkstr .sq i { display: block; width: 10cqw; height: 10cqw; border-radius: 2.6cqw; background: currentColor; }
+    .k-wkstr .sq i.top { background: var(--acc); }
+    .k-wkstr .sq i.rest { background: none; border: .7cqw solid currentColor; box-sizing: border-box; opacity: .55; }
+    .k-wkstr .sq span { display: block; font-family: "DM Sans", sans-serif; font-weight: 700; font-size: 3.4cqw; margin-top: 1.2cqw; }
+    .k-wkstr .ft { margin: 5cqw 0 0; }
+    /* Weekly: Receipt */
+    .k-wkrec { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 500; font-size: 4.6cqw; line-height: 1.75; text-transform: uppercase; }
+    .k-wkrec .ln { display: flex; justify-content: space-between; gap: 4cqw; }
+    .k-wkrec .ln.rest { opacity: .5; }
+    .k-wkrec hr { border: 0; border-top: .7cqw dashed currentColor; opacity: .75; margin: 2.6cqw 0 2cqw; }
+    .k-wkrec .tot { font-weight: 800; font-size: 7cqw; }
+    .k-wkrec .tot span:last-child { color: var(--acc); }
     .k-ledger .k-sum { font-family: "Big Shoulders Display", sans-serif; font-weight: 900; font-size: 58cqw; line-height: .78; letter-spacing: -.02em; margin-top: 4cqw; white-space: nowrap; display: inline-block; }
     .k-ledger .k-sum small { font-size: .18em; letter-spacing: .02em; }
     .k-ledger .k-r { display: grid; grid-template-columns: 1fr auto auto; gap: 5cqw; align-items: baseline; padding: 2.6cqw 0; border-top: .3cqw solid currentColor; }
@@ -1873,13 +1916,11 @@
     <div class="sheet-handle" aria-label="Swipe down to close"></div>
     <div class="sheet-inner">
       <div class="sheet-head"><span></span><div class="sheet-title">Weekly Total</div><button type="button" class="st-link closeSheet">Done</button></div>
-      <div class="status">Last 7 days, exported as a transparent Ledger card.</div>
-      <div class="st-group">
-        <button type="button" class="st-cellbtn row" data-weekly-export="all"><span>All sports</span><svg class="ic chev"><use href="#i-right"/></svg></button>
-        <button type="button" class="st-cellbtn row" data-weekly-export="run"><span>Run</span><svg class="ic chev"><use href="#i-right"/></svg></button>
-        <button type="button" class="st-cellbtn row" data-weekly-export="ride"><span>Bike</span><svg class="ic chev"><use href="#i-right"/></svg></button>
-        <button type="button" class="st-cellbtn row" data-weekly-export="swim"><span>Swim</span><svg class="ic chev"><use href="#i-right"/></svg></button>
-      </div>
+      <div class="status">Last 7 days. Swipe the card to change style.</div>
+      <div class="wk-box" id="wkBox"><div id="weeklyPreview" class="weekly-preview tone-white"></div></div>
+      <div class="wk-nav"><button type="button" class="st-nb" id="wkPrev" aria-label="Previous style"><svg class="ic"><use href="#i-left"/></svg></button><div><b id="wkName">Ledger</b><div class="wk-dots" id="wkDots"></div></div><button type="button" class="st-nb" id="wkNext" aria-label="Next style"><svg class="ic"><use href="#i-right"/></svg></button></div>
+      <div class="st-seg" id="wkSport"><button type="button" data-s="all" class="on">All</button><button type="button" data-s="run">Run</button><button type="button" data-s="ride">Bike</button><button type="button" data-s="swim">Swim</button></div>
+      <button type="button" class="st-btn blue wk-share" id="wkShare">Share</button>
     </div>
   </div>
 
@@ -2215,12 +2256,58 @@
       return `<div class="weekly-card k-card k-ledger"><span class="k-tiny">${label} · ${weeklyRange()}</span><div><div class="k-sum">${sum}</div></div>${rows}<div class="k-endbar"></div></div>`;
     }
 
+    // Weekly styles beyond the Ledger. Days are the last 7 days ending today, oldest first.
+    function weeklyDays(sport = 'all') {
+      const days = [], now = new Date();
+      for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ date: d, km: 0, time: 0, sports: [] }) }
+      rollingSevenDayActivities().forEach(a => {
+        const key = weeklySportKey(a); if (!key || (sport !== 'all' && key !== sport)) return;
+        const t = new Date(a.start_date_local ? a.start_date_local.replace('Z', '') : a.start_date); t.setHours(0, 0, 0, 0);
+        const day = days.find(d => d.date.getTime() === t.getTime()); if (!day) return;
+        day.km += Number(a.distance_km || ((Number(a.distance) || 0) / 1000) || 0); day.time += Number(a.moving_time || 0); day.sports.push(key);
+      });
+      days.forEach(d => { d.active = d.sports.length > 0; d.letter = d.date.toLocaleDateString('en-GB', { weekday: 'narrow' }); d.short = d.date.toLocaleDateString('en-GB', { weekday: 'short' }) });
+      const max = Math.max(...days.map(d => d.km)), top = max > 0 ? days.findIndex(d => d.km === max) : -1;
+      return { days, top };
+    }
+    const WEEKLY_STYLES = [['ledger', 'Ledger'], ['dots', 'Calendar dots'], ['split', 'Sport split'], ['streak', 'Streak'], ['receipt', 'Receipt']];
+    function weeklyStyleHtml(style, sport = 'all') {
+      if (style === 'ledger') return weeklyOverlayHtml(sport);
+      const g = weeklyTotals(sport), keys = Object.keys(g), tot = keys.reduce((a, k) => a + g[k].distance, 0), time = keys.reduce((a, k) => a + g[k].time, 0), elev = keys.reduce((a, k) => a + g[k].elev, 0);
+      const kmS = v => v >= 100 ? v.toFixed(0) : v.toFixed(1), { days, top } = weeklyDays(sport), maxKm = Math.max(...days.map(d => d.km), 1);
+      const hm = t => `${Math.floor(t / 3600)}h ${String(Math.round(t % 3600 / 60)).padStart(2, '0')}m`;
+      const sub = [hm(time), elev ? Math.round(elev).toLocaleString('en-AU') + ' m' : ''].filter(Boolean).join(' · ');
+      if (style === 'dots') {
+        const dots = days.map((d, i) => { const cx = 7 + i * 14.3, r = d.active ? (d.km ? 3 + Math.sqrt(d.km / maxKm) * 4.2 : 4) : 1.4; return `<circle class="d${i === top ? ' top' : ''}${d.active ? '' : ' rest'}" cx="${cx}" cy="9" r="${r.toFixed(2)}"/><text x="${cx}" y="25" text-anchor="middle" font-size="4.8">${d.letter}</text>` }).join('');
+        return `<div class="weekly-card k-card k-wkdots"><div class="h">${kmS(tot)} KM</div><span class="k-tiny">${sub}</span><svg viewBox="0 0 100 27">${dots}</svg></div>`;
+      }
+      if (style === 'split') {
+        const order = keys.filter(k => g[k].distance > 0).sort((a, b) => g[b].distance - g[a].distance), cls = i => ['', ' s1', ' s2', ' s3'][Math.min(i, 3)];
+        const bar = order.map((k, i) => `<i class="${cls(i).trim()}" style="flex:${g[k].distance.toFixed(2)}"></i>`).join('') || '<i class="s3" style="flex:1"></i>';
+        const lg = order.map((k, i) => `<span class="k-tiny${cls(i)}">■ ${weeklySportLabel(k)} ${kmS(g[k].distance)}</span>`).join('');
+        return `<div class="weekly-card k-card k-wkspl"><span class="k-tiny">This week</span><div class="h">${kmS(tot)}<small>KM</small></div><div class="bar">${bar}</div><div class="lg">${lg}</div></div>`;
+      }
+      if (style === 'streak') {
+        const n = days.filter(d => d.active).length;
+        return `<div class="weekly-card k-card k-wkstr"><div class="h">${n}<small>/7</small></div><span class="k-tiny">This week</span><div class="sq">${days.map((d, i) => `<div><i class="${d.active ? (i === top ? 'top' : '') : 'rest'}"></i><span>${d.letter}</span></div>`).join('')}</div><span class="k-tiny ft">${kmS(tot)} km · ${hm(time)}</span></div>`;
+      }
+      const lines = days.map(d => `<div class="ln${d.active ? '' : ' rest'}"><span>${d.short} ${d.active ? [...new Set(d.sports)].map(weeklySportLabel).join('+') : 'Rest'}</span><span>${d.active ? (d.km ? d.km.toFixed(1) + ' km' : fmtTime(d.time)) : '-'}</span></div>`).join('');
+      return `<div class="weekly-card k-card k-wkrec">${lines}<hr><div class="ln tot"><span>Total</span><span>${kmS(tot)} km</span></div></div>`;
+    }
+    let wkStyle = 0, wkSport = 'all';
+    function renderWeeklyPreview() {
+      const pv = $('#weeklyPreview'); pv.className = `weekly-preview tone-${state.tone}`; pv.style.setProperty('--card-accent', state.accent || '#ff4d1a');
+      pv.innerHTML = weeklyStyleHtml(WEEKLY_STYLES[wkStyle][0], wkSport); fitCards(pv);
+      $('#wkName').textContent = WEEKLY_STYLES[wkStyle][1];
+      $('#wkDots').innerHTML = WEEKLY_STYLES.map((_, i) => `<i class="${i === wkStyle ? 'on' : ''}"></i>`).join('');
+    }
+    function stepWeekly(d) { wkStyle = (wkStyle + d + WEEKLY_STYLES.length) % WEEKLY_STYLES.length; renderWeeklyPreview() }
     async function exportWeeklyImage(sport = 'all') {
       try {
         closeSheets();
         const stage = $('#weeklyExportStage');
         stage.className = `weekly-export-stage tone-${state.tone}`;
-        stage.innerHTML = weeklyOverlayHtml(sport); fitCards(stage);
+        stage.innerHTML = weeklyStyleHtml(WEEKLY_STYLES[wkStyle][0], sport); fitCards(stage);
         
         const oldLeft = stage.style.left;
         stage.style.left = '0px';
@@ -2744,7 +2831,7 @@
       if (typeof scheduleThumbs === 'function') scheduleThumbs();
       state.accent = hex;
       try { localStorage.setItem(ACCENT_KEY, hex) } catch (e) {}
-      ['#overlay', '#weeklyExportStage'].forEach(s => $(s).style.setProperty('--card-accent', hex));
+      ['#overlay', '#weeklyExportStage', '#weeklyPreview'].forEach(s => $(s).style.setProperty('--card-accent', hex));
       $('#accentInput').value = hex;
       $$('#accentRow .sw').forEach(b => b.classList.toggle('on', b.dataset.c === hex));
       prepareEffectStage($('#exportStage'), false);
@@ -3424,9 +3511,14 @@
     $('#opacitySlider').addEventListener('input', function () { state.bgOpacity = this.value / 100; syncOpacity(); render() });
     $$('#presetSeg button').forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
     $('#activitiesBtn').onclick = () => openSheet('#activitiesSheet');
-    $('#weeklyBtn').onclick = () => openSheet('#weeklySheet');
+    $('#weeklyBtn').onclick = () => { openSheet('#weeklySheet'); renderWeeklyPreview() };
     $('#exportBtn').onclick = exportImage;
-    $$('#weeklySheet [data-weekly-export]').forEach(b => b.onclick = () => exportWeeklyImage(b.dataset.weeklyExport));
+    $('#wkPrev').onclick = () => stepWeekly(-1); $('#wkNext').onclick = () => stepWeekly(1);
+    $$('#wkSport button').forEach(b => b.onclick = () => { wkSport = b.dataset.s; $$('#wkSport button').forEach(x => x.classList.toggle('on', x === b)); renderWeeklyPreview() });
+    $('#wkShare').onclick = () => exportWeeklyImage(wkSport);
+    { let x0 = null, y0 = 0; const bx = $('#wkBox');
+      bx.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true });
+      bx.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dy) < 50) stepWeekly(dx < 0 ? 1 : -1) }, { passive: true }); }
     $('#sheetBackdrop').onclick = closeSheets;
     $$('.closeSheet').forEach(b => b.onclick = closeSheets);
     $('#connectBtn').onclick = connect;
