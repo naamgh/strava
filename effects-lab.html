@@ -596,6 +596,21 @@ const FX = [
       whiteCore(oR, oG, oB, oA, M, P.core * .6, 2 + P.soft);
       for (let y = 0; y < H; y++) { const ph = (y % gap) / gap, line = 1 - dk * .6 * Math.pow(.5 - .5 * Math.cos(ph * 2 * Math.PI), 1.5); for (let x = 0; x < W; x++) oA[y * W + x] *= line }   // scanlines also run through the core
       ctx.putImageData(toImage(oR, oG, oB, oA), 0, 0);
+    } },
+  { key: 'fuzz', pad: P => ({ x: P.blur * 2.5 + 6, y: P.blur * 2.5 + 6 }), name: 'Fuzz', desc: '<b>Fuzz.</b> Solid letters whose edges go soft and grainy in random patches, like ink sprayed through a stencil or a photocopy slightly out of focus. Some letters stay crisp, others blur out.',
+    controls: [['blur', 'Blur', 1, 30, 9, 1], ['patch', 'Patchiness', 0, 100, 70], ['size', 'Patch size', 10, 120, 45, 1], ['grain', 'Grain', 0, 100, 35], ['solid', 'Solid core', 0, 100, 60], ['hue', 'Ink colour', 0, 360, 0], ['sat', 'Saturation', 0, 100, 0], ['light', 'Lightness', 0, 100, 100], ['seed', 'Pattern', 1, 40, 5]],
+    render(ctx, P) {
+      const M = maskArray(), S = gauss(Float32Array.from(M), Math.max(.6, P.blur * .18)), L = gauss(Float32Array.from(M), P.blur);
+      const nz = valueNoise(P.size * SC, P.seed), R = rng(P.seed + 11), pt = P.patch / 100, g = P.grain / 100, sc = .5 + P.solid / 100 * 2.5, col = hsl(P.hue, P.sat, P.light);
+      const oA = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const k = clamp((nz[i] - .5) * 2.6 * pt + .5 * (1 - pt) + pt * .25);   // how blurred this patch is
+        const v = lerp(S[i], L[i], k); if (v < .01) continue;
+        let a = clamp((v - .5) * sc * (1 - k * .6) + .5);                         // crisp in sharp patches, soft falloff in blurry ones
+        if (g > 0 && a > 0 && a < 1) a = a * (1 - g) + (R() < a ? 1 : 0) * g;      // grainy spray in the soft edge
+        oA[i] = a;
+      }
+      ctx.putImageData(toImage(new Float32Array(N).fill(col[0]), new Float32Array(N).fill(col[1]), new Float32Array(N).fill(col[2]), oA), 0, 0);
     } }
 ];
 
