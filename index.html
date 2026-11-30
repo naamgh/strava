@@ -1477,6 +1477,7 @@
     .k-wo .wb.z3, .k-mwo .wb.z3 { fill: var(--acc); }   /* all blocks fully solid so they hold up over photos; hard efforts in the accent */
     .k-wo .wl { fill: none; stroke: #fff; stroke-width: .5; stroke-linejoin: round; stroke-linecap: round; }
     .k-wo .k-between { align-items: baseline; }
+    .k-wo .k-wol { gap: 4cqw; margin-top: 1cqw; } .k-wo .k-wol .k-tiny { font-size: 4.8cqw; white-space: nowrap; }   /* all text on one line under the blocks, 40% larger */
     .k-hv { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; margin-top: 5cqw; }
     .k-hv .bar { height: 3cqw; margin: 2cqw 0; background: currentColor; opacity: .45; }
     .k-hv .fast .bar { background: var(--acc); opacity: 1; }
@@ -1658,8 +1659,8 @@
     .k-miniglow .k-mgd { font-size: 22cqw; } .k-miniglow .k-mgn { font-size: 40cqw; }
     .k-miniroute .k-ml { font-size: 34cqw; }
     .k-minimono .k-dp { margin: 0; }
-    .k-miniworkout .k-mwh { font-size: 26cqw; }
-    .k-miniworkout .k-mwt, .k-ministack .k-mcap { font-size: 12cqw; }
+    .k-miniworkout .k-mwh { font-size: 17cqw; } .k-miniworkout .k-mwh .k-mwt { font-size: 1em; margin-left: .25em; }   /* title, day and time on one line, one size */
+    .k-ministack .k-mcap { font-size: 12cqw; }
     .k-minireadout .k-mr, .k-miniroute .k-mp { font-size: 15cqw; line-height: 1; margin-top: 3cqw; opacity: 1; }
     .k-miniroute .k-mp { font-size: 11.5cqw; }   /* keeps a clear gap between day and pace under the distance */
 
@@ -2644,7 +2645,7 @@
         const a = state.detail?.activity || state.activity, first = a ? (a.name || '').trim().split(/\s+/)[0] : 'VO2';
         const name = first && first.length <= 6 && !/^(morning|afternoon|evening|lunch|night)$/i.test(first) && !/^\d+\s*[x×]\s*\d+/i.test(first) ? esc(first.toUpperCase()) : '';
         const reps = repLabel(), hero = [name, reps ? `<span>${reps}</span>` : ''].filter(Boolean).join(' ') || `<span>${c.time}</span>`;
-        return `<div class="k-mwo"><div class="k-mwt">${c.day.slice(0, 3)} · ${c.time}</div>${w.svg}<div class="k-mrow"><span class="k-mwh k-shrink kg">${hero}</span></div></div>`;
+        return `<div class="k-mwo">${w.svg}<div class="k-mrow"><span class="k-mwh k-shrink kg">${hero} <b class="k-mwt">${c.day.slice(0, 3)} · ${c.time}</b></span></div></div>`;
       },
       miniroute: c => { const d = miniDist(c), p = miniPace(c);
         return `<div class="k-mrw">${routeSvgK(true)}${miniLine(d.n, d.u)}<div class="k-mp"><span>${c.day.slice(0, 3)}</span>${p ? `<span>${p}</span>` : ''}</div></div>`; },
@@ -2697,7 +2698,8 @@
       },
       workout: c => {
         const w = workoutSvg(); if (!w) return noSplits(c);
-        return `<div class="k-wo">${kHead(c)}${w.svg}${state.mods.time ? `<span class="k-tiny">${c.time}</span>` : ''}</div>`;
+        const right = [c.right, state.mods.time ? c.time : ''].filter(Boolean).join(' · ');
+        return `<div class="k-wo">${w.svg}${c.left || right ? `<div class="k-between k-wol"><span class="k-tiny">${c.left}</span><span class="k-tiny">${right}</span></div>` : ''}</div>`;
       },
       halves: c => {
         const h = halvesData();
