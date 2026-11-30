@@ -2505,7 +2505,9 @@
       const sm = [], tr = wd.trace;   // 20 s rolling average of the trace, thinned to about 240 points
       for (let i = 0, acc = 0, j = 0; i < tr.length; i++) { acc += tr[i][1]; while (tr[i][0] - tr[j][0] > 20) acc -= tr[j++][1]; sm.push([tr[i][0], acc / (i - j + 1)]) }
       const step = Math.max(1, Math.floor(sm.length / 240)), pts = sm.filter((_, i) => i % step === 0);
-      const line = !o.noLine && state.mods.powerLine && pts.length > 2, top = Math.max(...bl.map(b => b.val), ...(line ? pts.map(p => p[1]) : []), 1) * 1.04, y = v => H - v / top * H;
+      const line = !o.noLine && state.mods.powerLine && pts.length > 2, top = Math.max(...bl.map(b => b.val), ...(line ? pts.map(p => p[1]) : []), 1) * 1.04;
+      // Exaggerate the difference: the scale starts just below the easiest lap instead of at zero, so easy laps sit low and hard laps tower over them
+      const vMin = Math.min(...bl.map(b => b.val).filter(v => v > 0)), floor = Math.max(0, vMin - (top - vMin) * .3), y = v => H - Math.max(0, v - floor) / (top - floor) * H;
       const hiVal = Math.max(...bl.map(b => b.val)), ref = wd.ftp || hiVal;   // zones are relative to FTP, or to the hardest lap
       // Gaps come out of the total first, then the rest is shared by time, with a minimum width so short laps stay visible
       const avail = 100 - gap * (bl.length - 1), minW = Math.min(o.minW || 1.6, avail / bl.length);
@@ -2515,7 +2517,7 @@
       const rects = bl.map((b, i) => {
         const w = ws[i];
         segs.push([t0, b.dur, x, w]); t0 += b.dur;
-        const h = Math.max(1.2, b.val / top * H), r = Math.min(w / 2, 2.4), z = b.val >= hiVal * .9 || (wd.ftp && b.val >= wd.ftp * 1.05) ? 3 : b.val >= ref * (wd.ftp ? .76 : .62) ? 2 : 1;
+        const h = Math.max(H * .12, (b.val - floor) / (top - floor) * H), r = Math.min(w / 2, 2.4), z = b.val >= hiVal * .85 || (wd.ftp && b.val >= wd.ftp * 1.05) ? 3 : b.val >= ref * (wd.ftp ? .76 : .62) ? 2 : 1;
         const out = `<rect class="wb z${z}" x="${x.toFixed(2)}" y="${(H - h).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${r.toFixed(2)}"/>`;
         x += w + gap; return out;
       }).join('');
@@ -2526,10 +2528,13 @@
     // Mini workout hero: the main set as reps x duration ("7×3'"), from the laps above threshold
     function repLabel() {
       const wd = workoutData(), bl = wd.blocks; if (bl.length < 2) return '';
-      const ref = wd.ftp || Math.max(...bl.map(b => b.val)), top = Math.max(...bl.map(b => b.val)), hard = bl.filter(b => b.val >= top * .9 || (wd.ftp && b.val >= wd.ftp * 1.05));   // the main set: laps close to the hardest one
+      const ref = wd.ftp || Math.max(...bl.map(b => b.val)), top = Math.max(...bl.map(b => b.val)), hard = bl.filter(b => b.val >= top * .85 || (wd.ftp && b.val >= wd.ftp * 1.05));   // the main set: laps close to the hardest one
       if (hard.length < 2) return '';
-      const d = hard.map(b => b.dur).sort((a, b) => a - b)[Math.floor(hard.length / 2)];
-      return `${hard.length}×${d >= 60 ? Math.round(d / 60) + "'" : Math.round(d) + '"'}`;
+      // the main set is the group of hard laps of the same length that adds up to the most time (so short strides don't count as reps)
+      const groups = {}; hard.forEach(b => { const k = b.dur >= 60 ? Math.round(b.dur / 60) * 60 : Math.round(b.dur / 5) * 5; (groups[k] = groups[k] || []).push(b) });
+      const [d, set] = Object.entries(groups).sort((a, b) => b[1].length * b[0] - a[1].length * a[0])[0];
+      if (set.length < 2) return '';
+      return `${set.length}×${d >= 60 ? Math.round(d / 60) + "'" : Math.round(d) + '"'}`;
     }
     const noSplits = c => `${kHead(c)}<div class="k-nosplits">No split data for this activity yet.</div>`;
     const kHead = c => (c.left || c.right) ? `<div class="k-between k-head"><span class="k-tiny">${c.left}</span><span class="k-tiny">${c.right}</span></div>` : '';
@@ -2637,7 +2642,7 @@
       miniworkout: c => {
         const w = workoutSvg({ H: 26, gap: 1.8, minW: 2.2, noLine: true }); if (!w) return noSplits(c);
         const a = state.detail?.activity || state.activity, first = a ? (a.name || '').trim().split(/\s+/)[0] : 'VO2';
-        const name = first && first.length <= 6 && !/^(morning|afternoon|evening|lunch|night)$/i.test(first) ? esc(first.toUpperCase()) : '';
+        const name = first && first.length <= 6 && !/^(morning|afternoon|evening|lunch|night)$/i.test(first) && !/^\d+\s*[x×]\s*\d+/i.test(first) ? esc(first.toUpperCase()) : '';
         const reps = repLabel(), hero = [name, reps ? `<span>${reps}</span>` : ''].filter(Boolean).join(' ') || `<span>${c.time}</span>`;
         return `<div class="k-mwo"><div class="k-mwt">${c.day.slice(0, 3)} · ${c.time}</div>${w.svg}<div class="k-mrow"><span class="k-mwh k-shrink kg">${hero}</span></div></div>`;
       },
