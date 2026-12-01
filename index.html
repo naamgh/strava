@@ -1411,6 +1411,10 @@
     .k-route { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
     .k-dot { fill: var(--acc); }
 
+    /* Bold cards: small text (name, date, stat labels and values) 40% larger */
+    .k-monolith .k-tiny, .k-stack .k-tiny, .k-ticket .k-tiny, .k-echo .k-tiny, .k-knockout .k-tiny, .k-sticker .k-tiny, .k-bigunit .k-tiny, .k-pills .k-tiny, .k-routehero .k-tiny { font-size: 4.76cqw; }
+    .k-monolith .k-mono, .k-stack .k-mono, .k-ticket .k-mono, .k-echo .k-mono, .k-knockout .k-mono, .k-sticker .k-mono, .k-bigunit .k-mono, .k-pills .k-mono, .k-routehero .k-mono { font-size: 6.44cqw; }
+    .k-ticket .k-kv .k-mono { font-size: 5.9cqw !important; }
     .k-monolith .k-fill { font-family: Anton, Impact, sans-serif; letter-spacing: -.01em; margin-top: 5cqw; }
     .k-monolith .k-fill small { font-size: .2em; letter-spacing: .04em; margin-left: .1em; vertical-align: top; position: relative; top: .3em; }
     /* ── Quiet cards: one or two lines, every word the same size, nothing emphasised ── */
@@ -1557,7 +1561,7 @@
     .k-s1 { background: var(--acc); color: #111; font-size: 24cqw; transform: rotate(-4deg); margin: 4cqw 0 0 1cqw; }
     .k-s1 small { font-size: .32em; margin-left: .1em; }
     .k-s2 { background: #fff; color: #111; font-size: 10.5cqw; transform: rotate(2deg); margin-left: 8cqw; }
-    .k-s3 { background: #111; color: #fff; font-size: 5.6cqw; transform: rotate(-1.5deg); margin-left: 3cqw; }
+    .k-s3 { background: #111; color: #fff; font-size: 7.8cqw; transform: rotate(-1.5deg); margin-left: 3cqw; }
     .k-sticker .k-tag { margin: 3cqw 0 0 3cqw; }
 
     .k-routehero svg { display: block; width: 100%; height: auto; margin: 5cqw 0 6cqw; overflow: visible; }
@@ -1644,6 +1648,8 @@
     .k-miniroute .k-mrw { display: inline-flex; flex-direction: column; max-width: 100%; vertical-align: top; }   /* the group is as wide as the distance */
     .k-miniroute svg { display: block; width: 0; min-width: 100%; height: auto; max-height: 60cqw; overflow: visible; margin-bottom: 5cqw; }   /* centred over the distance, never widens the group */
     .k-miniroute .k-route { stroke-width: 2.4; }
+    .k-miniroute .k-glow { stroke: #fff; stroke-width: 3.4; }
+    .overlay.tone-black .k-miniroute .k-glow { stroke: rgba(0,0,0,.45); }
     .k-miniroute .k-ml { gap: .07em; font-family: Bungee, sans-serif; font-size: 21cqw; line-height: 1; }
     .k-miniroute .k-ml small { font-size: .667em; margin-left: .1em; }
     .k-miniroute .k-mp { width: 0; min-width: 100%; display: flex; justify-content: space-between; white-space: nowrap; gap: 3cqw; margin-top: 2.5cqw; font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: 6.6cqw; opacity: .85; }
@@ -2379,9 +2385,11 @@
       for (let i = 0; i < pts.length; i += step) P.push([(xs[i] - minX) * s + ox, (ys[i] - minY) * s + oy]);
       return { d: P.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(''), h: +h.toFixed(1), start: P[0] };
     }
-    function routeSvgK(withDot) {
+    let glowId = 0;
+    function routeSvgK(withDot, glow) {
       const g = routeGeom(); if (!g) return '';
-      return `<svg viewBox="0 0 100 ${g.h}"><path class="k-route" d="${g.d}"/>${withDot ? `<circle class="k-dot" cx="${g.start[0].toFixed(1)}" cy="${g.start[1].toFixed(1)}" r="2.6"/>` : ''}</svg>`;
+      const id = 'rg' + (++glowId), halo = glow ? `<defs><filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="${id}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".8"/></filter></defs><path class="k-route k-glow" d="${g.d}" filter="url(#${id})" opacity=".8"/><path class="k-route k-glow" d="${g.d}" filter="url(#${id}b)"/>` : '';
+      return `<svg viewBox="0 0 100 ${g.h}">${halo}<path class="k-route" d="${g.d}"/>${withDot ? `<circle class="k-dot" cx="${g.start[0].toFixed(1)}" cy="${g.start[1].toFixed(1)}" r="2.6"/>` : ''}</svg>`;
     }
 
     // ─── Splits engine (run / ride / swim) ───────────────────────────────────
@@ -2650,7 +2658,7 @@
         return `<div class="k-mwo">${w.svg}<div class="k-mrow"><span class="k-mwh k-shrink kg">${hero} <b class="k-mwt">${c.day.slice(0, 3)} · ${c.time}</b></span></div></div>`;
       },
       miniroute: c => { const d = miniDist(c), p = miniPace(c);
-        return `<div class="k-mrw">${routeSvgK(true)}${miniLine(d.n, d.u)}<div class="k-mp"><span>${c.day.slice(0, 3)}</span>${p ? `<span>${p}</span>` : ''}</div></div>`; },
+        return `<div class="k-mrw">${routeSvgK(true, true)}${miniLine(d.n, d.u)}<div class="k-mp"><span>${c.day.slice(0, 3)}</span>${p ? `<span>${p}</span>` : ''}</div></div>`; },
       minimono: c => { const d = miniDist(c);
         return `<div class="k-fill"><span class="k-t">${c.day.slice(0, 3).toUpperCase()}</span></div><div class="k-fill"><span class="k-t">${d.n.replace('.', '<span class="k-dp">.</span>')}<small>${d.u}</small></span></div>`; },
       miniscript: c => { const d = miniDist(c);
