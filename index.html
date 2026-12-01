@@ -1629,12 +1629,12 @@
     .k-ministack .k-ml small { font-size: .41em; }
     .k-minireadout .k-fill { font-family: "Rammetto One", sans-serif; letter-spacing: -.02em; line-height: .9; }
     .k-minireadout .k-mr { display: flex; justify-content: space-between; gap: 3cqw; margin-top: 3cqw; font-family: "DM Sans", sans-serif; font-weight: 700; font-size: 5.4cqw; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-    .k-miniglow { text-align: center; --glow: rgba(255,255,255,.7); }
+    .k-miniglow { text-align: left; --glow: rgba(255,255,255,.7); }
     .overlay.tone-black .k-miniglow { --glow: rgba(0,0,0,.35); }
     .k-miniglow .k-mgd, .k-miniglow .k-mgn { display: inline-block; font-family: "Anybody Wide", sans-serif; font-weight: 900; white-space: nowrap; }
     .k-miniglow .k-mgd { font-size: 12.5cqw; line-height: 1; text-shadow: 0 0 3cqw var(--glow), 0 0 8cqw var(--glow); }
     .k-miniglow .k-mgn { font-size: 24cqw; line-height: .85; text-shadow: 0 0 3cqw var(--glow), 0 0 9cqw var(--glow); }
-    .k-miniglow .k-mrow + .k-mrow { margin-top: 2.5cqw; }
+    .k-miniglow .k-mrow + .k-mrow { margin-top: -1cqw; }
     .k-miniglow .k-mgn small { font-size: .3em; margin-left: .12em; }
     .k-mwo { text-align: center; }
     .k-mwo .k-mwt { font-family: "DM Sans", sans-serif; font-weight: 700; font-size: 5.4cqw; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 3cqw; }
@@ -1658,12 +1658,12 @@
     .k-miniscript .k-msc { position: absolute; left: 50%; top: 50%; font-family: "Mrs Saint Delafield", cursive; font-size: 26cqw; line-height: 1; white-space: nowrap; transform: translate(-50%, -50%) rotate(-5deg); }
     /* Every Mini card is set in Nam Block (hand-drawn), headline and small text alike */
     .k-ministack, .k-ministack *, .k-minireadout, .k-minireadout *, .k-miniglow, .k-miniglow *, .k-miniroute, .k-miniroute *, .k-minimono, .k-minimono *, .k-miniworkout, .k-miniworkout * { font-family: "Nam Block", sans-serif !important; letter-spacing: 0 !important; font-weight: 400 !important; text-transform: uppercase; }
-    .k-ministack .k-ml { font-size: 30cqw; line-height: .88; }
-    .k-miniglow .k-mgd { font-size: 22cqw; } .k-miniglow .k-mgn { font-size: 40cqw; }
+    .k-ministack .k-ml { font-size: 30cqw; line-height: .76; }
+    .k-miniglow .k-mgd { font-size: 22cqw; line-height: .85; } .k-miniglow .k-mgn { font-size: 40cqw; line-height: .8; }
     .k-miniroute .k-ml { font-size: 34cqw; }
     .k-minimono .k-dp { margin: 0; }
     .k-miniworkout .k-mwh { font-size: 17cqw; } .k-miniworkout .k-mwh .k-mwt { font-size: 1em; margin-left: .25em; }   /* title, day and time on one line, one size */
-    .k-ministack .k-mcap { font-size: 12cqw; }
+    .k-ministack .k-mcap { font-size: 12cqw; line-height: .9; margin-bottom: 0; }
     .k-minireadout .k-mr, .k-miniroute .k-mp { font-size: 15cqw; line-height: 1; margin-top: 3cqw; opacity: 1; }
     .k-miniroute .k-mp { font-size: 11.5cqw; }   /* keeps a clear gap between day and pace under the distance */
 
@@ -2616,16 +2616,15 @@
       sentence: c => {
         const q = quietFacts(c), m = state.mods, verb = { Run: 'Ran', Ride: 'Rode', Swim: 'Swam', Walk: 'Walked', Hike: 'Hiked' }[c.type] || 'Trained';
         const l1 = m.distance ? `${verb} ${c.distText}${m.time ? ' in ' + c.time : ''}.` : m.time ? `${verb} for ${c.time}.` : `${verb}.`;
-        const rest = q.facts.filter(f => f !== c.distText && f !== c.time);
-        const l2 = [m.date ? q.when : ''].concat(rest).filter(Boolean).slice(0, 3).join(', ');
-        return `<div class="k-quiet k-sentence">${ql(l1)}${l2 ? ql(cap(l2) + '.') : ''}</div>`;
+        const rest = q.facts.filter(f => f !== c.distText && f !== c.time && f !== q.rate && !/bpm$/.test(f)).slice(0, 2).join(', ');
+        return `<div class="k-quiet k-sentence">${m.date ? ql(cap(q.when) + '.') : ''}${ql(l1)}${rest ? ql(cap(rest) + '.') : ''}</div>`;
       },
       log: c => {
         const q = quietFacts(c), m = state.mods, a = state.detail?.activity || state.activity || {};
         const d = a.start_date_local ? new Date(a.start_date_local.replace('Z', '')) : a.start_date ? new Date(a.start_date) : new Date();
         const p2 = n => String(n).padStart(2, '0'), gap = '<span class="gap"> </span>';
-        const stamp = `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}${gap}${p2(d.getHours())}:${p2(d.getMinutes())}`;
-        const l1 = [m.date ? stamp : '', q.label.toLowerCase()].filter(Boolean).join(gap);
+        const stamp = `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}${gap}${d.getHours() % 12 || 12}:${p2(d.getMinutes())}${d.getHours() < 12 ? 'am' : 'pm'}`;
+        const l1 = m.date ? stamp : '';
         const l2 = q.facts.slice(0, 3).join(gap);
         return `<div class="k-quiet k-log">${l1 ? ql(l1) : ''}${l2 ? ql(l2) : ''}</div>`;
       },
@@ -2642,7 +2641,7 @@
       minireadout: c => { const d = miniDist(c), p = miniPace(c);
         return `<div class="k-fill"><span class="k-t">${d.n} ${d.u}</span></div><div class="k-mr"><span>${c.day}</span>${p ? `<span>${p}</span>` : ''}</div>`; },
       miniglow: c => { const d = miniDist(c);
-        return `<div class="k-mrow"><span class="k-mgd k-shrink kg">${c.day.toUpperCase()}</span></div><div class="k-mrow"><span class="k-mgn k-shrink kg">${d.n}<small>${d.u}</small></span></div>`; },
+        return `<div class="k-mrow"><span class="k-mgn k-shrink kg">${d.n}<small>${d.u}</small></span></div><div class="k-mrow"><span class="k-mgd k-shrink kg">${c.day.toUpperCase()}</span></div>`; },
       miniworkout: c => {
         const w = workoutSvg({ H: 26, gap: 1.8, minW: 2.2, noLine: true }); if (!w) return noSplits(c);
         const a = state.detail?.activity || state.activity, first = a ? (a.name || '').trim().split(/\s+/)[0] : 'VO2';
