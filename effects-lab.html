@@ -615,6 +615,38 @@ const FX = [
         oA[i] = a;
       }
       ctx.putImageData(toImage(new Float32Array(N).fill(col[0]), new Float32Array(N).fill(col[1]), new Float32Array(N).fill(col[2]), oA), 0, 0);
+    } },
+  { key: 'extrude', pad: P => { const a = P.angle * Math.PI / 180, e = P.outline + 4; return { x: Math.abs(Math.cos(a)) * P.depth + e, y: Math.abs(Math.sin(a)) * P.depth + e } }, name: 'Extrude', desc: '<b>Extrude.</b> Retro 3D block letters: the word is pushed out into a solid block of colour behind it, like a 70s screen print. Shade darkens the block toward the back, Outline adds a dark keyline around everything and Wear adds a soft printed texture.',
+    controls: [['depth', 'Depth', 0, 140, 46, 1], ['angle', 'Direction', 0, 360, 315], ['hue', 'Block colour', 0, 360, 8], ['sat', 'Saturation', 0, 100, 68], ['light', 'Lightness', 10, 90, 60], ['shade', 'Shade', 0, 100, 15], ['face', 'Face warmth', 0, 100, 0], ['outline', 'Outline', 0, 20, 0, 1], ['wear', 'Wear', 0, 100, 20]],
+    render(ctx, P) {
+      const M = maskArray(), ang = P.angle * Math.PI / 180, dx = Math.cos(ang), dy = -Math.sin(ang), D = Math.max(0, Math.round(P.depth));
+      // the block: every copy from the back to the front, nearer copies win so Shade reads front to back
+      const S = new Float32Array(N), T = new Float32Array(N);
+      for (let k = D; k >= 1; k--) {
+        const ox = Math.round(dx * k), oy = Math.round(dy * k), t = k / D;
+        for (let y = Math.max(0, oy); y < Math.min(H, H + oy); y++) { const row = y * W, srow = (y - oy) * W;
+          for (let x = Math.max(0, ox); x < Math.min(W, W + ox); x++) { const a = M[srow + x - ox]; if (a > 0 && a >= S[row + x]) { S[row + x] = a; T[row + x] = t } } }
+      }
+      const col = hsl(P.hue, P.sat, P.light), sh = P.shade / 100, fw = P.face / 100, face = [255, 255 - 14 * fw, 255 - 34 * fw];
+      const wr = P.wear / 100, nz = wr ? valueNoise(26 * SC, 9) : null, fine = wr ? valueNoise(2.5 * SC, 4) : null;
+      const oR = new Float32Array(N), oG = new Float32Array(N), oB = new Float32Array(N), oA = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const fa = M[i], sa = S[i]; if (fa + sa < .004) continue;
+        const d = 1 - sh * .55 * T[i];
+        let r = col[0] * d, g = col[1] * d, b = col[2] * d;
+        const a = fa + sa * (1 - fa); r = (face[0] * fa + r * sa * (1 - fa)) / a; g = (face[1] * fa + g * sa * (1 - fa)) / a; b = (face[2] * fa + b * sa * (1 - fa)) / a;
+        let al = a;
+        if (wr) { const blot = clamp((nz[i] - .45) * 2.2), grit = fine[i]; const m = wr * (blot * .14 + grit * .06);   // soft greyish blotches and fine ink grit
+          r = r * (1 - m) + 150 * m * .5; g = g * (1 - m) + 140 * m * .5; b = b * (1 - m) + 135 * m * .5; al *= 1 - wr * .18 * blot * grit }
+        oR[i] = r; oG[i] = g; oB[i] = b; oA[i] = al;
+      }
+      if (P.outline > 0) {   // a dark keyline around the face and block together
+        const U = new Float32Array(N); for (let i = 0; i < N; i++) U[i] = Math.max(M[i], S[i]);
+        const Df = distanceField(U), o = P.outline;
+        for (let i = 0; i < N; i++) { const ka = clamp(o - Df[i] + .5); if (ka <= 0) continue; const a0 = oA[i], na = a0 + ka * (1 - a0);
+          oR[i] = (oR[i] * a0 + 22 * ka * (1 - a0)) / na; oG[i] = (oG[i] * a0 + 17 * ka * (1 - a0)) / na; oB[i] = (oB[i] * a0 + 16 * ka * (1 - a0)) / na; oA[i] = na }
+      }
+      ctx.putImageData(toImage(oR, oG, oB, oA), 0, 0);
     } }
 ];
 
