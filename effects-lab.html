@@ -421,6 +421,31 @@ const FX = [
       whiteCore(oR, oG, oB, oA, M, P.core, 2 + P.glow * .35);
       ctx.putImageData(toImage(oR, oG, oB, oA), 0, 0);
     } },
+  { key: 'motion', group: 'Light', pad: P => { const a = P.angle * Math.PI / 180, e = P.soft * 3 + 4; return { x: Math.abs(Math.cos(a)) * P.len + e, y: Math.abs(Math.sin(a)) * P.len + e } }, name: 'Motion blur', desc: '<b>Motion blur.</b> Crisp letters with a smeared, see-through copy of the text streaking off in one direction, as if it just flew in. 90 smears upward. Gap pushes the smear away from the letters, Fade thins it out toward the far end and Streaks breaks it into fine lines.',
+    controls: [['len', 'Blur length', 0, 400, 150, 1], ['angle', 'Direction', 0, 360, 90], ['amt', 'Strength', 0, 100, 55], ['gap', 'Gap', 0, 80, 10], ['fade', 'Fade', 0, 100, 70], ['soft', 'Softness', 0, 20, 3, 1], ['streak', 'Streaks', 0, 100, 45], ['grain', 'Grain', 0, 100, 30], ['sharp', 'Sharp text', 0, 100, 100]],
+    render(ctx, P) {
+      const M = maskArray(), ang = P.angle * Math.PI / 180, dx = Math.cos(ang), dy = -Math.sin(ang), L = Math.max(0, P.len);
+      const S = new Float32Array(N), n = Math.max(1, Math.min(44, Math.round(L / 2))), g0 = P.gap / 100, fd = P.fade / 100;
+      let wsum = 0;
+      for (let k = 0; k < n; k++) {   // copies along the direction, weighted so the smear thins out toward the far end
+        const t = g0 + (1 - g0) * (k + .5) / n, w = 1 - fd * t, ox = Math.round(dx * L * t), oy = Math.round(dy * L * t); wsum += w;
+        for (let y = Math.max(0, oy); y < Math.min(H, H + oy); y++) { const row = y * W, srow = (y - oy) * W;
+          for (let x = Math.max(0, ox); x < Math.min(W, W + ox); x++) { const a = M[srow + x - ox]; if (a) S[row + x] += a * w } }
+      }
+      const norm = wsum ? 1 / wsum : 0;
+      for (let i = 0; i < N; i++) S[i] *= norm;
+      gauss(S, Math.max(.6, P.soft + L / n * .5));
+      // streaks: brightness that varies across the direction of travel and stays constant along it
+      const st = P.streak / 100, R = rng(7), lines = new Float32Array(Math.ceil(W + H) + 4).map(() => R());
+      for (let k = 0; k < 2; k++) for (let q = 1; q < lines.length - 1; q++) lines[q] = (lines[q - 1] + lines[q] * 2 + lines[q + 1]) / 4;
+      const gr = P.grain / 100, Rg = rng(11), amt = P.amt / 100 * 1.4, sh = P.sharp / 100, oA = new Float32Array(N);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x; let a = S[i] * amt;
+        if (a > .001) { const q = Math.abs(Math.round(-x * dy + y * dx)) % (lines.length - 2) + 1; a *= 1 - st * .85 * (1 - lines[q] * 1.6); a *= 1 - gr * .6 * Rg() }
+        a = clamp(a); const f = M[i] * sh; oA[i] = f + a * (1 - f);
+      }
+      ctx.putImageData(toImage(new Float32Array(N).fill(255), new Float32Array(N).fill(255), new Float32Array(N).fill(255), oA), 0, 0);
+    } },
   { key: 'spectrum', group: 'Light', pad: P => ({ x: P.glow * 2, y: P.len * 1.15 + P.glow * 2 }), name: 'Spectrum', desc: '<b>Spectrum.</b> Every letter drips into a streak of light that fades away, coloured in a rainbow across the word (or one single colour), with uneven streaks and grain. Turn on Single colour to drop the rainbow, and Upwards to send the streaks the other way.',
     controls: [['len', 'Streak length', 0, 500, 260, 1], ['hue', 'Start colour', 0, 360, 0], ['range', 'Rainbow width', 0, 360, 150], ['sat', 'Saturation', 0, 100, 100], ['texture', 'Streakiness', 0, 100, 55], ['glow', 'Glow', 0, 30, 8, 1], ['core', 'White core', 0, 250, 0], ['grain', 'Grain', 0, 100, 35], ['single', 'Single colour', 0, 1, 0], ['up', 'Upwards', 0, 1, 0]],
     render(ctx, P) {
